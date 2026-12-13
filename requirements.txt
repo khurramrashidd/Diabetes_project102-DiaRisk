@@ -1,6 +1,10 @@
-streamlit==0.83.0
-numpy==1.20.3
-pandas==1.2.4
-matplotlib==3.4.2
-seaborn==0.11.1
-scikit-learn==0.24.2
+# DiaRisk v2 - tested on Python 3.12 and 3.13 with both the newest and the oldest versions below
+streamlit>=1.44,<2
+numpy>=2.0,<3
+pandas>=2.2.2
+scikit-learn>=1.5,<2
+plotly>=5.22,<8
+matplotlib>=3.9
+fpdf2>=2.7.9
+requests>=2.31
+streamlit-js-eval>=0.1.7

@@ -1,52 +1,59 @@
-# Importing the necessary Python modules.
+"""DiaRisk - free diabetes risk checks by Ibtidaa Tech.
+
+Entry point for Streamlit (file name kept so the existing deployment and its URL keep working):
+    streamlit run diabetes_main.py
+"""
+from pathlib import Path
+
 import streamlit as st
-import numpy as np
-import pandas as pd
 
-import diabetes_home
-import diabetes_predict
-import diabetes_plots
+st.set_page_config(
+    page_title="DiaRisk · Ibtidaa Tech",
+    page_icon="🩸",
+    layout="wide",
+    initial_sidebar_state="auto",
+    menu_items={
+        "About": "DiaRisk by Ibtidaa Tech — From Beginning to Impact. Educational screening tool, not a diagnosis. "
+                 "https://ibtidaatech.com",
+        "Report a bug": "mailto:ibtidaatech@gmail.com",
+    },
+)
 
-# Configure your home page by setting its title and icon that will be displayed in a browser tab.
-st.set_page_config(page_title = 'Early Diabetes Prediction Web App',
-                    page_icon = 'random',
-                    layout = 'wide',
-                    initial_sidebar_state = 'auto'
-                    )
+from core import branding, ui  # noqa: E402  (after set_page_config)
 
-# Loading the dataset.
-#@st.cache()
-@st.cache_data
-def load_data():
-    # Load the Diabetes dataset into DataFrame.
+LOGO = Path(__file__).resolve().parent / "assets" / "logo.png"
+if LOGO.exists():
+    st.logo(str(LOGO), link=branding.COMPANY_SITE, size="large")
 
-    df = pd.read_csv('diabetes-file.csv')
-    df.head()
+ui.inject_css()
 
-    # Rename the column names in the DataFrame.
-    df.rename(columns = {"BloodPressure": "Blood_Pressure",}, inplace = True)
-    df.rename(columns = {"SkinThickness": "Skin_Thickness",}, inplace = True)
-    df.rename(columns = {"DiabetesPedigreeFunction": "Pedigree_Function",}, inplace = True)
+t = ui.t
+pages = {
+    t("nav_group_checks"): [
+        st.Page("views/home.py", title=t("nav_home"), icon="🏠", url_path="home", default=True),
+        st.Page("views/lab_check.py", title=t("nav_lab_check"), icon="🧪", url_path="lab_check"),
+        st.Page("views/lifestyle_check.py", title=t("nav_lifestyle"), icon="🏃", url_path="lifestyle_check"),
+        st.Page("views/idrs.py", title=t("nav_idrs"), icon="🇮🇳", url_path="idrs"),
+        st.Page("views/lab_results.py", title=t("nav_lab_results"), icon="📋", url_path="lab_results"),
+        st.Page("views/report.py", title=t("nav_report"), icon="📝", url_path="report"),
+    ],
+    t("nav_group_learn"): [
+        st.Page("views/explorer.py", title=t("nav_explorer"), icon="📊", url_path="explorer"),
+        st.Page("views/model_lab.py", title=t("nav_model_lab"), icon="🔬", url_path="model_lab"),
+        st.Page("views/about.py", title=t("nav_about"), icon="ℹ️", url_path="about"),
+    ],
+}
+nav = st.navigation(pages, position="sidebar")
 
-    df.head() 
+ui.sidebar_controls()
+st.sidebar.divider()
+st.sidebar.markdown(f"**🌦️ {t('weather_title')}**")
+card_slot = st.sidebar.container()          # drawn after the controls so it never lags a click
+location_box = st.sidebar.expander("📍 " + t("location"), expanded=False)
+ui.location_controls(location_box)
+with card_slot:
+    ui.weather_card(full=False)
 
-    return df
-
-diabetes_df = load_data()
-
-# Adding a navigation in the sidebar using radio buttons
-# Create the 'pages_dict' dictionary to navigate.
-pages_dict = {'Home' : diabetes_home,
-              'Predict Diabetes' : diabetes_predict,
-              'Visualise Decision Tree' : diabetes_plots,}
-# Add radio buttons in the sidebar for navigation and call the respective pages based on user selection.
-st.sidebar.title("Navigation")
-user_choice = st.sidebar.radio('Go to ', tuple(pages_dict.keys()))
-if user_choice == 'Home':
-  diabetes_home.app(diabetes_df)
-else:
-  selected_page = pages_dict[user_choice]
-  selected_page.app(diabetes_df)
-
-
-
+ui.header()
+nav.run()
+ui.footer()
