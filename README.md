@@ -2,7 +2,7 @@
 
 **DiaRisk** by [Ibtidaa Tech](https://ibtidaatech.com) (*From Beginning to Impact*) is version 2 of the *Early Diabetes Prediction* app. It is an educational screening tool in **English, Hindi and Urdu**. It is not a diagnosis.
 
-Live app: https://khurramrashid6893-diabetes-project102-diabetes-main-9pta33.streamlit.app/
+Live app: https://diarisk.streamlit.app/
 
 ![Home](assets/screenshots/home.jpg)
 
